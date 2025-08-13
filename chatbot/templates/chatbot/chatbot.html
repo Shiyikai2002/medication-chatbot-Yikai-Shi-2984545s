@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medication Chatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #f0f4f7, #ffffff);
+            font-family: "Segoe UI", sans-serif;
+            min-height: 100vh;
+        }
+        .chat-container {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .message-box {
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            background-color: #f9fafb;
+            margin-top: 20px;
+        }
+        .message-label {
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+        .user-message {
+            color: #333;
+        }
+        .bot-message {
+            color: #28a745;
+            white-space: pre-wrap;
+        }
+        .examples span {
+            display: inline-block;
+            background: #e7f1ff;
+            color: #0d6efd;
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .examples span:hover {
+            background: #d0e3ff;
+        }
+    </style>
+</head>
+<body>
+<div class="chat-container">
+    <h3 class="text-center mb-4">💬 Medication Q&A Chatbot</h3>
+
+    <!-- Function Introduction -->
+    <div class="mb-4">
+        <p>🤖 This assistant can help you understand drug uses, side effects, usage suggestions, and more.</p>
+        <p>Please enter your question in everyday language. For example:</p>
+        <div class="examples">
+            <span onclick="setExample('What medicine should I take for a cold?')">What medicine should I take for a cold?</span>
+            <span onclick="setExample('Can I take ibuprofen and acetaminophen together?')">Can I take ibuprofen and acetaminophen together?</span>
+            <span onclick="setExample('What are the side effects of cephalosporin?')">What are the side effects of cephalosporin?</span>
+            <span onclick="setExample('What medicine is suitable for a child with a fever?')">What medicine is suitable for a child with a fever?</span>
+        </div>
+    </div>
+
+    <!-- Input -->
+    <form id="chat-form" method="post">
+        {% csrf_token %}
+        <div class="input-group">
+            <input type="text" id="question-input" name="question" class="form-control" placeholder="Enter your medication-related question..." required>
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+    </form>
+
+    <!-- Chat Display -->
+    <div id="chat-response" class="message-box" style="display: none;">
+        <div class="message-label">You:</div>
+        <div class="user-message" id="user-question"></div>
+        <hr>
+        <div class="message-label">Assistant:</div>
+        <div class="bot-message" id="bot-answer"></div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">Back to Home</a>
+    </div>
+</div>
+
+<script>
+document.getElementById("chat-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const question = document.getElementById("question-input").value;
+    document.getElementById("user-question").innerText = question;
+    document.getElementById("chat-response").style.display = "block";
+    document.getElementById("bot-answer").innerText = "⏳ Thinking...";
+
+    fetch("{% url 'chatbot_api' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: new URLSearchParams({ question: question })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.answer) {
+            document.getElementById("bot-answer").innerText = data.answer;
+        } else {
+            document.getElementById("bot-answer").innerText = "❌ Error: " + data.error;
+        }
+    })
+    .catch(err => {
+        document.getElementById("bot-answer").innerText = "❌ Network error: " + err.message;
+    });
+});
+
+function setExample(text) {
+    document.getElementById("question-input").value = text;
+}
+</script>
+</body>
+</html>

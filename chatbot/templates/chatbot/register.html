@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - AI Chatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #ffecd2, #fcb69f);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: "Segoe UI", sans-serif;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.2);
+            background-color: #fff;
+        }
+        .logo {
+            font-size: 3rem;
+            color: #e67e22;
+        }
+        .subtitle {
+            font-size: 1rem;
+            color: #6c757d;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="text-center mb-3">
+            <div class="logo">📝</div>
+            <h3 class="mb-2">AI Chatbot Register</h3>
+            <div class="subtitle">Create your account for medication information</div>
+        </div>
+
+        {% if error_message %}
+        <div class="alert alert-danger">{{ error_message }}</div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Username:</label>
+                <input type="text" name="username" class="form-control" placeholder="Choose a username" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Email:</label>
+                <input type="email" name="email" class="form-control" placeholder="Enter your email" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password:</label>
+                <input type="password" name="password" class="form-control" placeholder="Create a password" required>
+            </div>
+            <button type="submit" class="btn btn-success w-100 mb-2">Register</button>
+            <div class="text-center">
+                <a href="{% url 'login' %}">Back to Login</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

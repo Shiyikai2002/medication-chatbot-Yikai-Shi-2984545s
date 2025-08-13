@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Drug Interaction Checker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #eef2f3, #ffffff);
+            font-family: "Segoe UI", sans-serif;
+        }
+        .container {
+            max-width: 1000px;
+            margin-top: 50px;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+        }
+        .side-effect-box {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 180px;
+        }
+        .interaction-box {
+            background-color: #fff3cd;
+            border-left: 5px solid #f0ad4e;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2 class="text-center mb-4">⚠️ Drug Interaction Checker</h2>
+    <form method="post" class="row mb-4">
+        {% csrf_token %}
+        <div class="col-md-5">
+            <input type="text" class="form-control" name="drug1" placeholder="Enter first drug name" value="{{ drug1_input }}">
+        </div>
+        <div class="col-md-5">
+            <input type="text" class="form-control" name="drug2" placeholder="Enter second drug name" value="{{ drug2_input }}">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-danger w-100" type="submit">Check</button>
+        </div>
+    </form>
+
+    {% if error %}
+        <div class="alert alert-warning text-center">{{ error }}</div>
+    {% elif interaction %}
+        <div class="row text-center">
+            <div class="col-md-6">
+                <div class="side-effect-box">
+                    <h5>💊 {{ drug1.name }}</h5>
+                    <p><strong>Classification:</strong> {{ drug1.classification|default:"No data available" }}</p>
+                    <p><strong>Warnings:</strong> {{ drug1.warnings|default:"No significant adverse reactions have been found in medical literature." }}</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="side-effect-box">
+                    <h5>💊 {{ drug2.name }}</h5>
+                    <p><strong>Classification:</strong> {{ drug2.classification|default:"No data available" }}</p>
+                    <p><strong>Warnings:</strong> {{ drug2.warnings|default:"No significant adverse reactions have been found in medical literature." }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="interaction-box mt-4">
+            <h5 class="mb-2">⚠️ Interaction Detected</h5>
+            <p>{{ interaction.description }}</p>
+        </div>
+    {% elif checked %}
+        <div class="alert alert-success text-center mt-4">
+            ✅ No known interactions found between <strong>{{ drug1_input }}</strong> and <strong>{{ drug2_input }}</strong>.
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-4">
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">Back to Home</a>
+    </div>
+</div>
+</body>
+</html>
